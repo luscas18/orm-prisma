@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:postgres@localhost:5432/orm6_prisma?schema=public"
+}
+
+model Artista {
+  id             Int      @id @default(autoincrement())
+  nome           String   @unique
+  nacionalidade  String?
+  musicas        Musica[]
+}
+
+model Usuario {
+  id         Int        @id @default(autoincrement())
+  username   String     @unique
+  email      String     @unique
+  playlists  Playlist[]
+}
+
+model Playlist {
+  playlist_id Int      @default(autoincrement())
+  usuario_id  Int
+  nome        String
+  data_criacao DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  musicas MusicaPlaylist[]
+
+  @@id([playlist_id, usuario_id])
+}
+
+model Musica {
+  id               Int      @id @default(autoincrement())
+  titulo           String
+  duracao_segundos Int
+  artista_id       Int
+
+  artista   Artista         @relation(fields: [artista_id], references: [id], onDelete: Restrict)
+  playlists MusicaPlaylist[]
+}
+
+model MusicaPlaylist {
+  musica_id         Int
+  playlist_id       Int
+  usuario_id        Int
+  ordem_na_playlist Int
+
+  musica   Musica   @relation(fields: [musica_id], references: [id], onDelete: Cascade)
+  playlist Playlist @relation(fields: [playlist_id, usuario_id], references: [playlist_id, usuario_id], onDelete: Cascade)
+
+  @@id([musica_id, playlist_id, usuario_id])
+  @@unique([playlist_id, usuario_id, ordem_na_playlist])
+}
